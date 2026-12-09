@@ -725,7 +725,7 @@ button{cursor:pointer}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 18px}
 .small{font-size:.85rem;color:var(--muted)}
 .status{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
-.status h3{font-size:1.3rem;margin:6px 0 16px}
+.status h2{font-size:1.3rem;margin:6px 0 16px}
 .live{display:flex;align-items:center;gap:8px;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .live:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(62,142,88,.2)}
 .srow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
@@ -811,7 +811,7 @@ button{cursor:pointer}
 .need{display:flex;flex-direction:column;gap:12px;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:20px;min-height:150px}
 .need[aria-pressed=true]{border-color:var(--accent)}
 .need .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.need h3{font-size:1.2rem}
+.need .nt{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.2rem;line-height:1.1}
 .need p{margin:0;color:var(--muted);font-size:.92rem}
 .need .tr{flex:none;width:46px;height:28px;border-radius:999px;background:#C2B49C;position:relative}
 .need .tr:after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
@@ -841,6 +841,16 @@ textarea.inp{min-height:96px;resize:vertical}
 .note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;color:var(--muted)}
 .note h3{color:var(--text);font-size:1.3rem;margin-bottom:10px}
 
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* read-aloud: block currently being spoken */
+.speaking{scroll-margin:140px 0 120px;outline:3px solid var(--route);outline-offset:4px;border-radius:6px;background:rgba(46,125,160,.08)}
+.listen[aria-pressed=true]{background:var(--route);color:#fff;border-color:var(--route)}
+.reader{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:1200;background:var(--text);color:var(--ink);border-radius:999px;padding:8px 8px 8px 18px;display:none;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(60,40,20,.3);max-width:calc(100% - 24px)}
+.reader.on{display:flex}
+.reader span{font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader button{background:rgba(255,248,236,.14);border:0;color:inherit;border-radius:999px;padding:8px 14px;font-weight:700;min-height:44px;min-width:44px}
+.reader button:hover{background:rgba(255,248,236,.25)}
+h1:focus{outline:none}
 footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);font-size:.85rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
 footer button{background:none;border:0;color:var(--accent);font-weight:600;padding:0;text-decoration:underline}
@@ -852,7 +862,8 @@ footer button{background:none;border:0;color:var(--accent);font-weight:600;paddi
   .list{max-height:320px}
   .mapbox{height:520px}
   .effects{position:static}
-  .navr .btn{display:none}
+  .navr .btn.primary{display:none}
+  .listen span{display:none}
   .nav .wrap{gap:4px 12px;padding-top:8px}
   .navr{margin-left:auto}
   .links{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto}
@@ -863,9 +874,10 @@ footer button{background:none;border:0;color:var(--accent);font-weight:600;paddi
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<!-- ===== HEADER: logo, main navigation, read aloud, language ===== -->
 <header class="nav">
   <div class="wrap">
-    <a class="logo" href="#home" aria-label="One Campus home"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFF8EC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></i>One Campus</a>
+    <a class="logo" href="#home" aria-label="One Campus home"><i><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="#FFF8EC" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg></i>One Campus</a>
     <nav class="links" aria-label="Main">
       <a href="#home" data-link="home">Home</a>
       <a href="#map" data-link="map">Live map</a>
@@ -873,25 +885,30 @@ footer button{background:none;border:0;color:var(--accent);font-weight:600;paddi
       <a href="#report" data-link="report">Report</a>
     </nav>
     <div class="navr">
-      <label class="sr" for="navLang" style="position:absolute;left:-999px">Language</label>
-      <select id="navLang" class="sel" aria-label="Language for campus information">
+      <!-- ACCESSIBILITY: read-aloud button for blind and low-vision users (Web Speech API) -->
+      <button class="btn ghost listen" id="listenBtn" type="button" aria-pressed="false" aria-controls="reader" aria-label="Read this page aloud" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>Listen</span>
+      </button>
+      <label class="sr-only" for="navLang">Language for campus information</label>
+      <select id="navLang" class="sel">
         <option value="en">EN</option><option value="nl">NL</option><option value="es">ES</option>
       </select>
       <a class="btn primary" href="#report">Report an issue</a>
     </div>
   </div>
 </header>
-<div class="pbar"><div class="wrap" id="pbar"></div></div>
+<!-- Profile summary, visible on every page -->
+<div class="pbar" role="region" aria-label="Your active profile"><div class="wrap" id="pbar"></div></div>
 
 <main id="main">
 
 <!-- HOME -->
-<section class="page" data-page="home">
+<section class="page" data-page="home" aria-labelledby="h-home">
   <div class="wrap">
     <div class="hero">
       <div>
-        <span class="eyebrow"><b>●</b> The Hague University of Applied Sciences · Accessible campus</span>
-        <h1>Your campus, <span>adapted to you.</span></h1>
+        <span class="eyebrow"><b aria-hidden="true">●</b> The Hague University of Applied Sciences · Accessible campus</span>
+        <h1 id="h-home" tabindex="-1">Your campus, <span>adapted to you.</span></h1>
         <p class="lead">One Campus brings live lift and path status, step-free routes and live captions together in one profile. Set your needs once, and the whole campus adapts.</p>
         <div class="cta">
           <a class="btn primary" href="#map">Open the live map →</a>
@@ -901,106 +918,108 @@ footer button{background:none;border:0;color:var(--accent);font-weight:600;paddi
       </div>
       <aside class="status" aria-labelledby="stTitle">
         <div class="live">Live campus status</div>
-        <h3 id="stTitle">Right now on campus</h3>
-        <div class="counts" id="counts"></div>
-        <div id="statusList"></div>
+        <h2 id="stTitle">Right now on campus</h2>
+        <div class="counts" id="counts" role="list" aria-label="Campus status numbers"></div>
+        <div id="statusList" role="list" aria-label="Latest issues"></div>
         <a class="btn ghost" href="#map" style="margin-top:12px;width:100%;justify-content:center">See everything on the map</a>
       </aside>
     </div>
   </div>
   <div class="band" aria-hidden="true"><div class="wrap"><span>ONE PROFILE.</span><span>WHOLE CAMPUS.</span><span>NO DEAD ENDS.</span><span>ONE PROFILE.</span></div></div>
 
-  <div class="sec"><div class="wrap">
-    <div class="sec-h"><div><div class="num"><b>01</b> / How it works</div><h2>Three solutions, one place.</h2></div><p class="lead">Each one came out of the research. Together they make the campus work for you, not the other way round.</p></div>
+  <div class="sec" role="region" aria-labelledby="h-how"><div class="wrap">
+    <div class="sec-h"><div><div class="num"><b>01</b> / How it works</div><h2 id="h-how">Three solutions, one place.</h2></div><p class="lead">Each one came out of the research. Together they make the campus work for you, not the other way round.</p></div>
     <div class="grid3">
-      <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A4532A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><h3>One profile, whole campus</h3><p>Set your needs once: step-free routes, captions, translation, larger text. Every screen and service reads the same profile.</p><a href="#profile">Set up my profile →</a></div>
-      <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A4532A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></div><h3>Live map of barriers</h3><p>Broken lifts and blocked paths, reported by students and confirmed by sensors, with a step-free detour drawn for you.</p><a href="#map">Open the live map →</a></div>
-      <div class="card"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A4532A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/></svg></div><h3>Live captions &amp; translation</h3><p>Real-time subtitles in lectures and at the information desk, in your own language.</p><a href="#profile">Turn on captions →</a></div>
+      <div class="card"><div class="ic"><svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A4532A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div><h3>One profile, whole campus</h3><p>Set your needs once: step-free routes, captions, translation, larger text. Every screen and service reads the same profile.</p><a href="#profile">Set up my profile →</a></div>
+      <div class="card"><div class="ic"><svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A4532A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></div><h3>Live map of barriers</h3><p>Broken lifts and blocked paths, reported by students and confirmed by sensors, with a step-free detour drawn for you.</p><a href="#map">Open the live map →</a></div>
+      <div class="card"><div class="ic"><svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A4532A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/></svg></div><h3>Live captions &amp; translation</h3><p>Real-time subtitles in lectures and at the information desk, in your own language.</p><a href="#profile">Turn on captions →</a></div>
     </div>
   </div></div>
 
-  <div class="sec"><div class="wrap">
-    <div class="sec-h"><div><div class="num"><b>02</b> / Who it's for</div><h2>Built for the people the campus forgets.</h2></div></div>
+  <div class="sec" role="region" aria-labelledby="h-who"><div class="wrap">
+    <div class="sec-h"><div><div class="num"><b>02</b> / Who it's for</div><h2 id="h-who">Built for the people the campus forgets.</h2></div></div>
     <div class="grid3">
       <div class="card"><h3>Wheelchair &amp; mobility</h3><p>Know which lifts work before you get there, and get a route without stairs or dead ends.</p></div>
       <div class="card"><h3>Deaf &amp; hard of hearing</h3><p>Captions switch on by themselves in class and at the info desk.</p></div>
       <div class="card"><h3>International students</h3><p>Lectures, signs and desk conversations in English, Dutch or Spanish.</p></div>
-      <div class="card"><h3>Low vision</h3><p>Larger text and high contrast on every screen, from one setting.</p></div>
+      <div class="card"><h3>Blind &amp; low vision</h3><p>Every page can be read aloud, the code is labelled for screen readers, and larger text is one setting away.</p></div>
     </div>
   </div></div>
 
-  <div class="sec"><div class="wrap about">
-    <div><div class="num"><b>03</b> / The project</div><h2 style="font-size:clamp(2rem,4vw,3rem);margin-bottom:16px">From research to a campus that adapts.</h2>
+  <div class="sec" role="region" aria-labelledby="h-project"><div class="wrap about">
+    <div><div class="num"><b>03</b> / The project</div><h2 id="h-project" style="font-size:clamp(2rem,4vw,3rem);margin-bottom:16px">From research to a campus that adapts.</h2>
       <p class="lead">One Campus is a student concept from a minor research project on urban design, AI and accessibility in public spaces, with The Hague University of Applied Sciences as the case study.</p></div>
-    <div class="steps">
-      <div><em>01</em>Discover: what blocks people on campus today</div>
-      <div><em>02</em>Define: who is left out, where and when</div>
-      <div><em>03</em>Develop: notes, rough ideas, Crazy 8, selection</div>
-      <div><em>04</em>Deliver: three solutions joined in One Campus</div>
+    <div class="steps" role="list" aria-label="Double Diamond process">
+      <div role="listitem"><em>01</em>Discover: what blocks people on campus today</div>
+      <div role="listitem"><em>02</em>Define: who is left out, where and when</div>
+      <div role="listitem"><em>03</em>Develop: notes, rough ideas, Crazy 8, selection</div>
+      <div role="listitem"><em>04</em>Deliver: three solutions joined in One Campus</div>
     </div>
   </div></div>
 </section>
 
 <!-- MAP -->
-<section class="page" data-page="map">
+<section class="page" data-page="map" aria-labelledby="h-map">
   <div class="wrap">
     <div class="phead">
-      <span class="eyebrow"><b>●</b> Live map · updated 1 min ago</span>
-      <h1>Find your step-free way around campus.</h1>
+      <span class="eyebrow"><b aria-hidden="true">●</b> Live map · updated 1 min ago</span>
+      <h1 id="h-map" tabindex="-1">Find your step-free way around campus.</h1>
       <p class="lead">Lifts, blocked paths and key places in the main building. Pick a destination and the map draws a route that fits your profile.</p>
     </div>
     <div class="maplayout">
-      <div class="side">
+      <!-- Map filters and accessible list of every place on the map -->
+      <div class="side" role="search" aria-label="Filter the campus map">
         <div class="field"><label for="q">Search places</label><input id="q" class="inp" type="search" placeholder="Library, lift, café…"></div>
         <div class="field"><label for="filter">Show</label>
           <select id="filter" class="inp"><option value="all">Everything</option><option value="problem">Problems right now</option><option value="lift">Lifts</option><option value="place">Places</option><option value="resolved">Recently fixed</option></select></div>
         <div class="field"><label for="dest">Route from the main entrance to</label>
           <select id="dest" class="inp"><option value="">No route</option><option value="library">Library</option><option value="aula">Aula</option><option value="cafe">Lighthouse Café</option><option value="sporthal">Sporthal + Fitness</option></select></div>
-        <button class="toggle" id="sfToggle" aria-pressed="true"><span><b style="display:block;font-size:.92rem">Step-free route</b><span class="small">From your profile</span></span><span class="tr"></span></button>
+        <button class="toggle" id="sfToggle" type="button" aria-pressed="true"><span><b style="display:block;font-size:.92rem">Step-free route</b><span class="small">From your profile</span></span><span class="tr"></span></button>
         <div id="routeBox" aria-live="polite"></div>
         <div class="row2"><button class="btn ghost" id="clear">Clear filters</button><button class="btn ghost" id="reset">Reset view</button></div>
-        <div class="count" id="count"></div>
-        <div class="list" id="list"></div>
+        <div class="count" id="count" aria-live="polite"></div>
+        <div class="list" id="list" role="list" aria-label="Places on the map"></div>
       </div>
       <div class="mapbox">
-        <div id="map" role="application" aria-label="Interactive campus map"></div>
-        <div class="youarehere">● You are at the main entrance</div>
-        <div class="legend"><span><i style="background:#D45D27"></i>Problem</span><span><i style="background:#3E8E58"></i>Fixed</span><span><i style="background:#fff;border-radius:3px"></i>Lift</span><span><i style="background:#E9C46A"></i>Place</span><span><i style="background:#2E7DA0"></i>Your route</span></div>
+        <p id="mapHelp" class="sr-only">Interactive plan of the main building. Each marker is a button: press Tab to move between markers and Enter to open its details. The list of places next to the map has the same information.</p>
+        <div id="map" role="region" aria-label="Interactive campus map" aria-describedby="mapHelp"></div>
+        <div class="youarehere" aria-hidden="true">● You are at the main entrance</div>
+        <div class="legend" role="note" aria-label="Map legend"><span><i style="background:#D45D27"></i>Problem</span><span><i style="background:#3E8E58"></i>Fixed</span><span><i style="background:#fff;border-radius:3px"></i>Lift</span><span><i style="background:#E9C46A"></i>Place</span><span><i style="background:#2E7DA0"></i>Your route</span></div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- PROFILE -->
-<section class="page" data-page="profile">
+<section class="page" data-page="profile" aria-labelledby="h-profile">
   <div class="wrap">
     <div class="phead">
-      <span class="eyebrow"><b>●</b> My profile</span>
-      <h1>One profile, whole campus.</h1>
+      <span class="eyebrow"><b aria-hidden="true">●</b> My profile</span>
+      <h1 id="h-profile" tabindex="-1">One profile, whole campus.</h1>
       <p class="lead">Tell the campus what you need one time. The map, the classrooms and the information desk adapt to you automatically.</p>
     </div>
     <div class="pgrid">
       <div>
-        <div class="needs" id="needs"></div>
-        <h3 style="font-size:1.3rem;margin:32px 0 12px">My language</h3>
-        <div class="langs" id="langs"></div>
+        <div class="needs" id="needs" role="group" aria-label="My needs"></div>
+        <h2 id="h-lang" style="font-size:1.3rem;margin:32px 0 12px">My language</h2>
+        <div class="langs" id="langs" role="group" aria-labelledby="h-lang"></div>
         <p class="small" style="margin-top:16px">Saved on this device. In the full service it would live in your student account.</p>
       </div>
-      <aside class="effects" aria-live="polite"><h3>What changes for you</h3><ul id="effects"></ul><a class="btn primary" href="#map" style="margin-top:12px">See it on the map →</a></aside>
+      <aside class="effects" aria-live="polite" aria-labelledby="h-effects"><h2 id="h-effects" style="font-size:1.3rem;margin-bottom:14px">What changes for you</h2><ul id="effects"></ul><a class="btn primary" href="#map" style="margin-top:12px">See it on the map →</a></aside>
     </div>
   </div>
 </section>
 
 <!-- REPORT -->
-<section class="page" data-page="report">
+<section class="page" data-page="report" aria-labelledby="h-report">
   <div class="wrap">
     <div class="phead">
-      <span class="eyebrow"><b>●</b> Report an issue</span>
-      <h1>Seen a barrier? Put it on the map.</h1>
+      <span class="eyebrow"><b aria-hidden="true">●</b> Report an issue</span>
+      <h1 id="h-report" tabindex="-1">Seen a barrier? Put it on the map.</h1>
       <p class="lead">Your report shows up on the live map straight away, so the next person can avoid it. Sensors in lifts and doors confirm it automatically.</p>
     </div>
     <div class="rgrid">
-      <form class="form" id="form">
+      <form class="form" id="form" aria-labelledby="h-report">
         <fieldset><legend>What's wrong?</legend>
           <div class="types">
             <label><input type="radio" name="type" value="lift" checked>Lift not working</label>
@@ -1014,11 +1033,11 @@ footer button{background:none;border:0;color:var(--accent);font-weight:600;paddi
         <button class="btn primary" type="submit" style="align-self:flex-start">Send report</button>
         <div class="done" id="done" role="status"><b>Thanks! Your report is live on the map.</b><br><a href="#map" id="seeIt">See it on the map →</a></div>
       </form>
-      <aside class="note"><h3>What happens next</h3>
-        <div class="steps">
-          <div><em>01</em>Your report appears on the map as a user report</div>
-          <div><em>02</em>When more people report it or a sensor confirms it, it is marked as confirmed</div>
-          <div><em>03</em>Facility services fix it and it turns green</div>
+      <aside class="note" aria-labelledby="h-next"><h2 id="h-next" style="font-size:1.3rem;margin-bottom:10px">What happens next</h2>
+        <div class="steps" role="list">
+          <div role="listitem"><em>01</em>Your report appears on the map as a user report</div>
+          <div role="listitem"><em>02</em>When more people report it or a sensor confirms it, it is marked as confirmed</div>
+          <div role="listitem"><em>03</em>Facility services fix it and it turns green</div>
         </div>
       </aside>
     </div>
@@ -1026,10 +1045,22 @@ footer button{background:none;border:0;color:var(--accent);font-weight:600;paddi
 </section>
 </main>
 
+<!-- ===== FOOTER ===== -->
 <footer><div class="wrap">
   <span>One Campus · Student concept project · Accessible campus for The Hague University of Applied Sciences</span>
+  <span>Works with screen readers and keyboard only. Press Listen to hear any page.</span>
   <span>Campus plan based on the official THUAS floor plan. Issues shown are demo data. <button id="resetDemo">Reset demo</button></span>
 </div></footer>
+
+<!-- ACCESSIBILITY: floating controls while a page is being read aloud -->
+<div class="reader" id="reader" role="region" aria-label="Read aloud controls">
+  <span id="readerTxt">Reading this page</span>
+  <button type="button" id="rPause">Pause</button>
+  <button type="button" id="rSpeed" aria-label="Reading speed: normal">1×</button>
+  <button type="button" id="rStop">Stop</button>
+</div>
+<!-- ACCESSIBILITY: polite live region; screen readers announce what changes (routes, reports, page changes) -->
+<div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -1043,7 +1074,7 @@ const store = {
   get(k, d){ try { const v = localStorage.getItem('onecampus.'+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
   set(k, v){ try { localStorage.setItem('onecampus.'+k, JSON.stringify(v)); } catch(e){} }
 };
-const DEFAULT_PROFILE = { mobility:true, captions:true, translate:false, vision:false, lang:'en' };
+const DEFAULT_PROFILE = { mobility:true, captions:true, translate:false, vision:false, speak:false, lang:'en' };
 let profile = Object.assign({}, DEFAULT_PROFILE, store.get('profile', {}));
 let userReports = store.get('reports', []);
 
@@ -1145,6 +1176,7 @@ function allPlaces(){
 function color(p){ return p.kind === 'problem' ? '#D45D27' : p.kind === 'resolved' ? '#3E8E58' : p.cat === 'lift' ? '#FFFFFF' : '#E9C46A'; }
 const liftSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B2118" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"/></svg>';
 function glyph(p){ return p.kind === 'problem' ? '!' : p.kind === 'resolved' ? '✓' : p.cat === 'lift' ? liftSvg : esc(p.glyph || '•'); }
+function statusWord(p){ return p.kind === 'problem' ? t('problem') : p.kind === 'resolved' ? t('fixed') : p.cat === 'lift' ? t('working') : t('place'); }
 function badge(p){
   if (p.kind === 'problem') return `<span class="badge b-problem">${t(p.src)}</span>`;
   if (p.kind === 'resolved') return `<span class="badge b-ok">${t('resolved')}</span>`;
@@ -1157,7 +1189,8 @@ const NEEDS = [
   ['mobility','Step-free routes','Avoid stairs, broken lifts and blocked paths on every route.'],
   ['captions','Live captions','Subtitles switch on by themselves in class and at the info desk.'],
   ['translate','Translate for me','Campus information, issues and routes in my language.'],
-  ['vision','Larger text','Bigger type across every screen of the campus app.']
+  ['vision','Larger text','Bigger type across every screen of the campus app.'],
+  ['speak','Read aloud','The app speaks routes, alerts and map details out loud. Made for blind and low-vision users.']
 ];
 const LNAMES = {en:'English', nl:'Nederlands', es:'Español'};
 function saveProfile(){ store.set('profile', profile); applyProfile(); }
@@ -1165,14 +1198,15 @@ function applyProfile(){
   document.documentElement.classList.toggle('big', !!profile.vision);
   const chips = NEEDS.filter(([k]) => profile[k]).map(([, l]) => l);
   if (profile.translate) chips.push(LNAMES[profile.lang]);
-  $('#pbar').innerHTML = 'Profile active: ' + (chips.length ? chips.map(c => `<span class="chip">${c}</span>`).join('') : '<span>nothing set yet</span>') + '<a href="#profile">Edit profile</a>';
-  $('#needs').innerHTML = NEEDS.map(([k, l, d]) => `<button class="need" data-need="${k}" aria-pressed="${!!profile[k]}"><span class="top"><h3>${l}</h3><span class="tr"></span></span><p>${d}</p></button>`).join('');
-  $('#langs').innerHTML = ['en','nl','es'].map(k => `<button class="lng" data-lang="${k}" aria-pressed="${profile.lang === k}">${LNAMES[k]}</button>`).join('');
+  $('#pbar').innerHTML = '<span id="pbl">Profile active:</span> ' + (chips.length ? '<span role="list" aria-labelledby="pbl" style="display:contents">' + chips.map(c => `<span class="chip" role="listitem">${c}</span>`).join('') + '</span>' : '<span>nothing set yet</span>') + '<a href="#profile">Edit profile</a>';
+  $('#needs').innerHTML = NEEDS.map(([k, l, d]) => `<button class="need" type="button" data-need="${k}" aria-pressed="${!!profile[k]}" aria-describedby="nd-${k}"><span class="top"><span class="nt">${l}</span><span class="tr" aria-hidden="true"></span></span><p id="nd-${k}">${d}</p></button>`).join('');
+  $('#langs').innerHTML = ['en','nl','es'].map(k => `<button class="lng" type="button" lang="${k}" data-lang="${k}" aria-pressed="${profile.lang === k}">${LNAMES[k]}</button>`).join('');
   const fx = [];
   fx.push(profile.mobility ? '<b>Live map:</b> routes avoid stairs, broken lifts and blocked paths.' : '<b>Live map:</b> shows your usual route, and warns you about barriers on it.');
   fx.push(profile.captions ? '<b>Classes &amp; info desk:</b> live captions switch on automatically.' : '<b>Classes &amp; info desk:</b> captions stay off unless you ask.');
   fx.push(profile.translate ? `<b>Campus info:</b> shown in ${LNAMES[profile.lang]}.` : '<b>Campus info:</b> shown in English.');
   fx.push(profile.vision ? '<b>Every screen:</b> larger text.' : '<b>Every screen:</b> standard text size.');
+  fx.push(profile.speak ? '<b>Read aloud:</b> routes, alerts and map details are spoken to you.' : '<b>Read aloud:</b> off. You can still press Listen on any page.');
   $('#effects').innerHTML = fx.map(f => `<li>${f}</li>`).join('');
   $('#sfToggle').setAttribute('aria-pressed', !!profile.mobility);
   $('#navLang').value = profile.translate ? profile.lang : 'en';
@@ -1181,7 +1215,7 @@ function applyProfile(){
 }
 document.addEventListener('click', e => {
   const n = e.target.closest('[data-need]');
-  if (n) { profile[n.dataset.need] = !profile[n.dataset.need]; saveProfile(); document.querySelector(`[data-need="${n.dataset.need}"]`).focus(); return; }
+  if (n) { const k = n.dataset.need; profile[k] = !profile[k]; saveProfile(); document.querySelector(`[data-need="${k}"]`).focus(); announce(NEEDS.find(x => x[0] === k)[1] + (profile[k] ? ' on' : ' off')); return; }
   const l = e.target.closest('[data-lang]');
   if (l) { profile.lang = l.dataset.lang; if (profile.lang !== 'en') profile.translate = true; saveProfile(); document.querySelector(`[data-lang="${l.dataset.lang}"]`).focus(); return; }
   const r = e.target.closest('[data-route]');
@@ -1200,8 +1234,8 @@ function renderHome(){
   const fixed = all.filter(p => p.kind === 'resolved');
   const lifts = all.filter(p => p.cat === 'lift' && !p.user);
   const liftsOk = lifts.filter(p => p.kind !== 'problem').length;
-  $('#counts').innerHTML = `<div><strong>${probs.length}</strong><span>active problems</span></div><div><strong>${liftsOk}/${lifts.length}</strong><span>lifts working</span></div><div><strong>${fixed.length}</strong><span>fixed today</span></div>`;
-  $('#statusList').innerHTML = probs.concat(fixed).slice(0, 3).map(p => `<div class="srow"><span class="d" style="background:${color(p)}"></span><div><b>${esc(txt(p.name))}</b><span>${esc(txt(p.sub))} · ${t(p.when)}</span></div></div>`).join('');
+  $('#counts').innerHTML = `<div role="listitem"><strong>${probs.length}</strong><span>active problems</span></div><div role="listitem" aria-label="${liftsOk} of ${lifts.length} lifts working"><strong aria-hidden="true">${liftsOk}/${lifts.length}</strong><span aria-hidden="true">lifts working</span></div><div role="listitem"><strong>${fixed.length}</strong><span>fixed today</span></div>`;
+  $('#statusList').innerHTML = probs.concat(fixed).slice(0, 3).map(p => `<div class="srow" role="listitem"><span class="d" aria-hidden="true" style="background:${color(p)}"></span><div><b>${esc(txt(p.name))}</b><span>${esc(txt(p.sub))} · ${t(p.when)}</span></div></div>`).join('');
 }
 
 /* ---------- report ---------- */
@@ -1217,6 +1251,7 @@ $('#form').addEventListener('submit', e => {
   const r = { id:'u' + Date.now(), type, at:$('#where').value, details:$('#details').value.trim() };
   userReports.unshift(r); store.set('reports', userReports); lastReport = r.id;
   $('#done').classList.add('on'); $('#details').value = '';
+  announce('Thanks! Your report is live on the map.');
   renderHome(); if (map) { drawMarkers(); }
 });
 $('#seeIt').addEventListener('click', () => { setTimeout(() => focusPlace(lastReport), 350); });
@@ -1231,12 +1266,14 @@ const BOUNDS = [[0,0],[980,1420]];
 function initMap(){
   map = L.map('map', { crs:L.CRS.Simple, minZoom:-1.25, maxZoom:1.5, zoomSnap:0.25, attributionControl:false, maxBounds:[[-200,-200],[1180,1620]] });
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 1420 980'); svg.innerHTML = PLAN;
+  svg.setAttribute('viewBox', '0 0 1420 980'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false'); svg.innerHTML = PLAN;
   L.svgOverlay(svg, BOUNDS, {interactive:false}).addTo(map);
   resetView();
   L.marker(ll(828, 600), { icon:L.divIcon({className:'pin', html:'<div class="dot" style="background:#2E7DA0;width:22px;height:22px;border:4px solid #fff;box-shadow:0 0 0 8px rgba(46,125,160,.25)"></div>', iconSize:[30,30]}), keyboard:false, interactive:false }).addTo(map);
   layer = L.layerGroup().addTo(map);
   drawMarkers(); drawRoute();
+  // speak / announce the details of a marker when its popup opens
+  map.on('popupopen', e => { const el = e.popup.getElement(); if (el) { el.setAttribute('role', 'dialog'); el.setAttribute('aria-live', 'polite'); announce(e.popup.getContent().replace(/<[^>]+>/g, '. ').replace(/(\.\s*)+/g, '. ').replace(/^\.\s*/, ''), L_()); } });
 }
 function resetView(){ map.fitBounds([[40,80],[900,1360]]); }
 function popupHtml(p){
@@ -1263,14 +1300,16 @@ function drawMarkers(){
     const html = p.cat === 'lift' && p.kind === 'ok'
       ? `<div class="sq" style="background:${c}">${glyph(p)}</div>`
       : `<div class="dot${isProb ? ' pulse' : ''}" style="background:${c};color:${p.kind === 'place' ? '#2B2118' : '#fff'}">${glyph(p)}</div>`;
-    const m = L.marker(ll(p.x, p.y), { icon:L.divIcon({className:'pin', html, iconSize:[36,36]}), title:txt(p.name), riseOnHover:true, zIndexOffset:isProb ? 500 : 0 });
+    const m = L.marker(ll(p.x, p.y), { icon:L.divIcon({className:'pin', html, iconSize:[36,36]}), title:txt(p.name), alt:txt(p.name), keyboard:true, riseOnHover:true, zIndexOffset:isProb ? 500 : 0 });
     m.bindPopup(popupHtml(p)); m.addTo(layer); markers[p.id] = m;
+    const el = m.getElement();
+    if (el) { el.setAttribute('role', 'button'); el.setAttribute('aria-label', `${statusWord(p)}: ${txt(p.name)}. ${txt(p.sub)}`); el.setAttribute('lang', L_()); }
   });
   $('#count').textContent = `${vis.length} of ${all.length} places`;
   const order = {problem:0, resolved:1, ok:2, place:3};
   $('#list').innerHTML = vis.slice().sort((a, b) => order[a.kind] - order[b.kind]).map(p => {
     const c = color(p);
-    return `<button class="item" data-focus="${p.id}"><span class="mi" style="background:${c};color:${p.kind === 'place' ? '#2B2118' : (p.cat === 'lift' && p.kind === 'ok' ? '#2B2118' : '#fff')};border:1px solid rgba(60,40,20,.25)">${glyph(p)}</span><span style="min-width:0"><b>${esc(txt(p.name))}</b><span>${esc(txt(p.sub))}</span></span></button>`;
+    return `<div role="listitem"><button class="item" type="button" data-focus="${p.id}" aria-label="${esc(statusWord(p) + ': ' + txt(p.name) + '. ' + txt(p.sub))}. Show on map"><span class="mi" aria-hidden="true" style="background:${c};color:${p.kind === 'place' ? '#2B2118' : (p.cat === 'lift' && p.kind === 'ok' ? '#2B2118' : '#fff')};border:1px solid rgba(60,40,20,.25)">${glyph(p)}</span><span style="min-width:0"><b>${esc(txt(p.name))}</b><span>${esc(txt(p.sub))}</span></span></button></div>`;
   }).join('') || '<p class="small">No places match. Try clearing the filters.</p>';
 }
 function focusPlace(id){
@@ -1292,7 +1331,8 @@ function drawRoute(fit){
     L.polyline(line, {color:col, weight:6, dashArray:'2 12', lineCap:'round', lineJoin:'round', className:'route-anim', interactive:false})
   ]).addTo(map);
   const msg = d === 'library' ? t(blocked ? R.offTxt : R.onTxt) : t(R.txt);
-  box.innerHTML = `<div class="routebox ${blocked ? 'bad' : 'good'}">${blocked ? '⚠ ' : ''}${esc(msg)}</div>`;
+  box.innerHTML = `<div class="routebox ${blocked ? 'bad' : 'good'}" role="status" lang="${L_()}">${blocked ? '<span aria-hidden="true">⚠ </span><span class="sr-only">Warning: </span>' : ''}${esc(msg)}</div>`;
+  if (fit) announce((blocked ? 'Warning. ' : '') + msg, L_());
   if (fit) map.flyToBounds(L.latLngBounds(line).pad(0.4), {duration:.6, maxZoom:0.5});
 }
 ['#q'].forEach(s => $(s).addEventListener('input', drawMarkers));
@@ -1303,6 +1343,84 @@ $('#clear').addEventListener('click', () => { $('#q').value = ''; $('#filter').v
 $('#reset').addEventListener('click', () => resetView());
 
 /* ---------- router ---------- */
+/* ---------- ACCESSIBILITY: announcements + read aloud ---------- */
+const VOICE = {en:'en-GB', nl:'nl-NL', es:'es-ES'};
+const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let readToken = 0, reading = false, paused = false, rate = 1, queue = [], qi = 0;
+const RATES = [1, 1.25, 1.5, 0.75];
+function speak(text, lang, onend){
+  if (!canSpeak) { if (onend) onend(); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = VOICE[lang] || 'en-GB'; u.rate = rate;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(u.lang.slice(0, 2)));
+  if (v) u.voice = v;
+  u.onend = onend || null; u.onerror = onend || null;
+  speechSynthesis.speak(u);
+}
+// screen readers hear it through the live region; "Read aloud" users also hear it spoken
+function announce(msg, lang){
+  const a = $('#announcer'); a.textContent = ''; setTimeout(() => { a.textContent = msg; }, 50);
+  if (profile.speak && !reading && canSpeak) { speechSynthesis.cancel(); speak(msg, lang || 'en'); }
+}
+function cleanText(el){
+  return (el.getAttribute('aria-label') || el.innerText || '').replace(/\s+/g, ' ').replace(/\s*→\s*$/, '').replace(/→/g, ' to ').replace(/[●⚠]/g, '').trim();
+}
+function readableBlocks(){
+  const page = document.querySelector('.page.on');
+  const all = [...page.querySelectorAll('h1, h2, h3, p, li, .srow, .counts > div, .steps > div, .item, .routebox, .need')]
+    .filter(el => el.offsetParent !== null && !el.closest('.leaflet-container') && !el.classList.contains('sr-only'));
+  return all.filter(el => !all.some(o => o !== el && o.contains(el))).filter(el => cleanText(el));
+}
+function setReaderUI(on){
+  $('#reader').classList.toggle('on', on);
+  $('#listenBtn').setAttribute('aria-pressed', on);
+  $('#listenBtn').setAttribute('aria-label', on ? 'Stop reading this page' : 'Read this page aloud');
+  $('#listenBtn span').textContent = on ? 'Stop' : 'Listen';
+  $('#rPause').textContent = 'Pause'; paused = false;
+}
+function clearSpeaking(){ document.querySelectorAll('.speaking').forEach(e => e.classList.remove('speaking')); }
+function startReading(){
+  stopReading();
+  queue = readableBlocks(); qi = 0; reading = true; const my = ++readToken;
+  setReaderUI(true);
+  const next = () => {
+    if (my !== readToken) return;
+    clearSpeaking();
+    if (qi >= queue.length) { stopReading(); return; }
+    const el = queue[qi++];
+    el.classList.add('speaking');
+    el.scrollIntoView({block:'center', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    $('#readerTxt').textContent = `Reading ${qi} of ${queue.length}`;
+    const lang = el.closest('[lang]') && el.closest('[lang]') !== document.documentElement ? el.closest('[lang]').getAttribute('lang') : 'en';
+    speak(cleanText(el), lang, next);
+  };
+  next();
+}
+function stopReading(){
+  readToken++; reading = false;
+  if (canSpeak) speechSynthesis.cancel();
+  clearSpeaking(); setReaderUI(false);
+}
+if (canSpeak) {
+  $('#listenBtn').hidden = false;
+  speechSynthesis.getVoices(); // loads voices in some browsers
+  $('#listenBtn').addEventListener('click', () => reading ? stopReading() : startReading());
+  $('#rStop').addEventListener('click', () => { stopReading(); $('#listenBtn').focus(); });
+  $('#rPause').addEventListener('click', () => {
+    if (!reading) return;
+    if (paused) { speechSynthesis.resume(); paused = false; $('#rPause').textContent = 'Pause'; }
+    else { speechSynthesis.pause(); paused = true; $('#rPause').textContent = 'Resume'; }
+  });
+  $('#rSpeed').addEventListener('click', () => {
+    rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+    $('#rSpeed').textContent = rate + '×';
+    $('#rSpeed').setAttribute('aria-label', 'Reading speed: ' + (rate === 1 ? 'normal' : rate + ' times'));
+  });
+}
+
+/* ---------- router ---------- */
+let firstRoute = true;
+const PAGE_NAMES = {home:'Home', map:'Live map', profile:'My profile', report:'Report an issue'};
 function route(){
   const id = (location.hash || '#home').slice(1);
   const page = ['home','map','profile','report'].includes(id) ? id : 'home';
@@ -1310,7 +1428,11 @@ function route(){
   document.querySelectorAll('[data-link]').forEach(a => { if (a.dataset.link === page) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
   if (page === 'report') $('#done').classList.remove('on');
   window.scrollTo(0, 0);
+  if (reading) stopReading();
   if (page === 'map') { if (!map) initMap(); else setTimeout(() => map.invalidateSize(), 0); }
+  // move focus to the new page's heading so screen readers start there
+  if (!firstRoute) { const h = document.getElementById('h-' + page); if (h) h.focus({preventScroll:true}); document.title = PAGE_NAMES[page] + ' · One Campus'; }
+  firstRoute = false;
 }
 window.addEventListener('hashchange', route);
 applyProfile(); route();
